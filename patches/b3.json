@@ -1,0 +1,38 @@
+[
+  {
+    "skill": "openspec-propose",
+    "find": "**Steps**\n",
+    "where": "after",
+    "text": "\n**Delegation (cost saving)**: You are the conductor. For drafting each artifact you may hand the writing to {author} (give it the artifact instructions, template and dependency files; it writes only that artifact's output path). You review the result before continuing. If a child agent or the delegate command is unavailable or fails, do not retry; do the work yourself as this skill describes.\n"
+  },
+  {
+    "skill": "openspec-ff-change",
+    "find": "**Steps**\n",
+    "where": "after",
+    "text": "\n**Delegation (cost saving)**: You are the conductor. For drafting each artifact you may hand the writing to {author} (give it the artifact instructions, template and dependency files; it writes only that artifact's output path). You review the result before continuing. If a child agent or the delegate command is unavailable or fails, do not retry; do the work yourself as this skill describes.\n"
+  },
+  {
+    "skill": "openspec-continue-change",
+    "find": "**Steps**\n",
+    "where": "after",
+    "text": "\n**Delegation (cost saving)**: You are the conductor. For drafting the next artifact you may hand the writing to {author} (give it the artifact instructions, template and dependency files; it writes only that artifact's output path). You review the result before continuing. If a child agent or the delegate command is unavailable or fails, do not retry; do the work yourself as this skill describes.\n"
+  },
+  {
+    "skill": "openspec-apply-change",
+    "find": "   - Make the code changes required\n   - Keep changes minimal and focused\n",
+    "where": "replace",
+    "text": "   - **Required delegation**: you must not write or edit the implementation or test code yourself. Start {implement} for this task (give it the task text, the `contextFiles` paths, the relevant project `context`, and these rules: change only this task's scope, keep changes minimal and focused, run the relevant tests, report the changed files and the test result concisely). This is a hard rule with no exception for small or simple work: if you wrote the code yourself, the step is invalid and must be redone through the child agent. Only if starting the child agent actually fails (an error, not your judgement) do it yourself, and say so in your report.\n   - Read the child's report and check the diff yourself; send back anything outside the task's scope\n"
+  },
+  {
+    "skill": "openspec-explore",
+    "find": "**Investigate the codebase**\n",
+    "where": "replace",
+    "text": "**Investigate the codebase** (required delegation: do not read or search the codebase yourself; hand every investigation to {investigate}, give it the question and the area, and ask for key points only, not raw search output. This is a hard rule with no exception for small or simple work: if you wrote the code yourself, the step is invalid and must be redone through the child agent. Only if starting the child agent actually fails (an error, not your judgement) do it yourself, and say so in your report.)\n"
+  },
+  {
+    "skill": "openspec-verify-change",
+    "find": "4. **Initialize verification report structure**\n",
+    "where": "before",
+    "text": "   **Required cross-vendor check**: before you write the report, have a different vendor check the implementation independently and read-only. Write the instructions to a new file under `.openspec-bootstrap/tmp/` (English; the change name, the `contextFiles` paths, and what to check: does the code satisfy every requirement and scenario, are there bugs or missing tests) and run the command for your vendor: {delegate}. Treat its answer as evidence, not a verdict; you still decide each issue's severity and write the report. This is a hard rule with no exception for small or simple work: if you wrote the code yourself, the step is invalid and must be redone through the child agent. Only if starting the child agent actually fails (an error, not your judgement) do it yourself, and say so in your report.\n\n"
+  }
+]
