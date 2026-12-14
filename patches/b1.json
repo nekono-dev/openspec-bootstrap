@@ -1,0 +1,38 @@
+[
+  {
+    "skill": "openspec-apply-change",
+    "find": "**Steps**\n",
+    "where": "after",
+    "text": "\n**Delegation (cost saving)**: You are the conductor; you keep the workflow below exactly as written. For each pending task in step 6, you may hand the code change itself to {implement} (give it the task text, the `contextFiles` paths and the constraints; it must change only that task's scope and report back concisely). You still read its result, check the diff, mark the checkbox and rerun the instructions yourself. If a child agent or the delegate command is unavailable or fails, do not retry; do the work yourself as this skill describes.\n"
+  },
+  {
+    "skill": "openspec-explore",
+    "find": "## The Stance\n",
+    "where": "before",
+    "text": "**Delegation (cost saving)**: You are the conductor and keep the conversation. When you need to read or map the codebase, hand that read-only investigation to {investigate}, asking for key points only, not raw search output. Do not delegate the thinking, the comparison of options or the conversation. If a child agent or the delegate command is unavailable or fails, do not retry; do the work yourself as this skill describes.\n\n"
+  },
+  {
+    "skill": "openspec-verify-change",
+    "find": "**Steps**\n",
+    "where": "after",
+    "text": "\n**Delegation (cost saving, cross-vendor)**: You are the conductor and write the final report. For the read-only checks of steps 5-7 (does the code match each requirement and design decision), you may ask a different vendor to check independently: write the instructions to a new file under `.openspec-bootstrap/tmp/` (English; the change name, the `contextFiles` paths, and the dimensions to check) and run the command for your vendor: {delegate}. Treat its answer as evidence, not a verdict; you decide the severity. If a child agent or the delegate command is unavailable or fails, do not retry; do the work yourself as this skill describes.\n"
+  },
+  {
+    "skill": "openspec-propose",
+    "find": "**Steps**\n",
+    "where": "after",
+    "text": "\n**Delegation (cost saving)**: You are the conductor. For drafting each artifact you may hand the writing to {author} (give it the artifact instructions, template and dependency files; it writes only that artifact's output path). You review the result before continuing. If a child agent or the delegate command is unavailable or fails, do not retry; do the work yourself as this skill describes.\n"
+  },
+  {
+    "skill": "openspec-ff-change",
+    "find": "**Steps**\n",
+    "where": "after",
+    "text": "\n**Delegation (cost saving)**: You are the conductor. For drafting each artifact you may hand the writing to {author} (give it the artifact instructions, template and dependency files; it writes only that artifact's output path). You review the result before continuing. If a child agent or the delegate command is unavailable or fails, do not retry; do the work yourself as this skill describes.\n"
+  },
+  {
+    "skill": "openspec-continue-change",
+    "find": "**Steps**\n",
+    "where": "after",
+    "text": "\n**Delegation (cost saving)**: You are the conductor. For drafting the next artifact you may hand the writing to {author} (give it the artifact instructions, template and dependency files; it writes only that artifact's output path). You review the result before continuing. If a child agent or the delegate command is unavailable or fails, do not retry; do the work yourself as this skill describes.\n"
+  }
+]

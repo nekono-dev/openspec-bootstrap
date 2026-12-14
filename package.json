@@ -1,0 +1,22 @@
+{
+  "name": "openspec-bootstrap",
+  "version": "0.1.0",
+  "description": "OpenSpec を、導入物の git 除外と役割別のサブエージェントモデル指定つきで導入する",
+  "type": "module",
+  "license": "Unlicense",
+  "bin": {
+    "openspec-bootstrap": "bin/openspec-bootstrap.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "patches",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\""
+  }
+}
