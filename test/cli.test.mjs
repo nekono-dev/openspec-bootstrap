@@ -45,7 +45,7 @@ const status = (dir) => execFileSync('git', ['status', '--short', '-uall'], { cw
 
 test('導入: 配置・除外・設定が揃い、git status にコミット対象だけが出る', async () => {
   const dir = await newRepo();
-  assert.equal(await run(['--dir', dir, '--agent-guard'], deps()), 0);
+  assert.equal(await run(['--dir', dir, '--patch-set', 'b1', '--agent-guard'], deps(fakeRunner, { patchSets: { b1: [] } })), 0);
   assert.ok(await exists(dir, '.claude/agents/openspec-review.md'));
   assert.ok(await exists(dir, '.codex/agents/openspec_review.toml'));
   assert.ok(await exists(dir, '.openspec-bootstrap/delegate.mjs'), '委任の実行ファイルを配置する');
@@ -68,7 +68,7 @@ test('導入: 配置・除外・設定が揃い、git status にコミット対�
     format: 1,
     openspec: { version: '2.4.1' },
     agents: ['claude', 'codex'],
-    patchSet: 'none',
+    patchSet: 'b1',
     bootstrap: { source: 'github:nekono-dev/openspec-bootstrap', ref: REF },
     hooks: { agentGuard: true },
   });
@@ -110,9 +110,9 @@ test('既存の openspec/config.yaml（利用者の成果物）は上書きし�
 
 test('--agents claude: Codex 側は作られない。2 回目の実行で設定が引き継がれる', async () => {
   const dir = await newRepo();
-  await run(['--dir', dir, '--agents', 'claude'], deps());
+  await run(['--dir', dir, '--agents', 'claude', '--patch-set', 'b1'], deps(fakeRunner, { patchSets: { b1: [] } }));
   assert.ok(!(await exists(dir, '.codex')) && (await exists(dir, '.claude/agents/openspec-review.md')));
-  await run(['--dir', dir], deps());
+  await run(['--dir', dir], deps(fakeRunner, { patchSets: { b1: [] } }));
   const config = JSON.parse(await readFile(path.join(dir, '.openspec-bootstrap/settings.json'), 'utf8'));
   assert.deepEqual(config.agents, ['claude']);
 });
@@ -137,7 +137,7 @@ test('既に追跡されている導入物があれば警告する（openspec/ �
 test('設定の models 上書きが子の定義に反映される', async () => {
   const dir = await newRepo();
   await put(dir, '.openspec-bootstrap/settings.json', JSON.stringify({ format: 1, models: { claude: { review: { model: 'opus', effort: 'high' } } } }));
-  await run(['--dir', dir], deps());
+  await run(['--dir', dir, '--patch-set', 'b1'], deps(fakeRunner, { patchSets: { b1: [] } }));
   assert.match(await readFile(path.join(dir, '.claude/agents/openspec-review.md'), 'utf8'), /model: opus\neffort: high/);
 });
 
@@ -152,6 +152,14 @@ test('差し込みセット: patchSet に応じて、委任の文言が両 vendo
   assert.match(text, /if you are Claude Code: `node \.openspec-bootstrap\/delegate\.mjs --to codex --model gpt-6\.2-sol/);
   assert.match(text, /if you are Codex: `node \.openspec-bootstrap\/delegate\.mjs --to claude --model sonnet/);
   assert.equal(JSON.parse(await readFile(path.join(dir, '.openspec-bootstrap/settings.json'), 'utf8')).patchSet, 'b1');
+});
+
+test('patchSet が none のときは、子の定義（Claude / Codex）を置かない', async () => {
+  const dir = await newRepo();
+  await run(['--dir', dir], deps());
+  assert.ok(!(await exists(dir, '.claude/agents')), 'Claude の子の定義は置かない');
+  assert.ok(!(await exists(dir, '.codex/agents')), 'Codex の子の定義は置かない');
+  assert.ok(await exists(dir, '.agents/skills/openspec-apply-change/SKILL.md'), 'スキルは置く');
 });
 
 test('子の起動を止めるフックの既定: patchSet が none なら入れず、差し込むときだけ入れる', async () => {

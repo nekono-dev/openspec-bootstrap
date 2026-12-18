@@ -50,8 +50,8 @@ clone 直後にセッションを開くと、セッション開始のフック�
 ├─ .codex/hooks.json                   [git]  同上（Codex）
 ├─ .agents/skills/openspec*/           [除外] スキルの実体（Codex が読む）
 ├─ .claude/skills/openspec*            [除外] 上へのリンク（Claude Code が読む）
-├─ .claude/agents/openspec-*.md        [除外] 役割別の子（Claude）
-├─ .codex/agents/openspec_*.toml       [除外] 役割別の子（Codex）
+├─ .claude/agents/openspec-*.md        [除外] 役割別の子（Claude。差し込みセットが none 以外のときだけ）
+├─ .codex/agents/openspec_*.toml       [除外] 役割別の子（Codex。同上）
 ├─ .codex/config.toml                  [除外] Codex の権限設定
 ├─ .openspec-bootstrap/ の残り         [除外] openspec.mjs（OpenSpec を呼ぶ入口）、delegate.mjs、installed.json
 └─ openspec/                           [git]  config.yaml・specs/・changes/（利用中に作られる成果物。既存は上書きしない）
@@ -67,7 +67,7 @@ OpenSpec 2.4.1 のスキルには、子のエージェントを呼ぶ記述が�
 
 | セット | 内容 |
 |---|---|
-| `none`（既定） | 差し込まない |
+| `none`（既定） | 差し込まない。子の定義（`.claude/agents`・`.codex/agents`）も置かない |
 | `b1` | 各スキルに「任せてよい」という任意の 1 段落を足す |
 | `b2` | `b1` に加えて、apply の実装と explore の調査を子に任せる文に置き換える |
 | `b3` | apply・explore で「必ず子に任せる」と強く書き、verify に別の提供元によるレビューを必須にする |
