@@ -58,6 +58,12 @@ test('resolveSettings: コマンドライン > 設定ファイル > 既定', () 
   assert.deepEqual(resolveSettings({ flags: {}, existing: null }).agents, ['claude', 'codex']);
   assert.throws(() => resolveSettings({ flags: { agents: ['gemini'] }, existing: null }), ConfigError);
   assert.throws(() => resolveSettings({ flags: { patchSet: 'xx' }, existing: null }), ConfigError);
+  // agentDocs: 既定は agents に合わせる。既存の設定・フラグが優先
+  assert.deepEqual(resolveSettings({ flags: {}, existing: null }).agentDocs, ['claude', 'agents']);
+  assert.deepEqual(resolveSettings({ flags: {}, existing }).agentDocs, ['claude']);
+  assert.deepEqual(resolveSettings({ flags: {}, existing: { agentDocs: [] } }).agentDocs, []);
+  assert.deepEqual(resolveSettings({ flags: { agentDocs: ['agents', 'claude'] }, existing }).agentDocs, ['claude', 'agents']);
+  assert.throws(() => resolveSettings({ flags: { agentDocs: ['x'] }, existing: null }), ConfigError);
 });
 
 test('checkCodexModels: 実在しないモデルは ModelError、一覧が無ければ警告のみ', () => {
