@@ -24,6 +24,8 @@ npx github:nekono-dev/openspec-bootstrap --agents claude
 | `--patch-set <名前>` | 子への委任の文言の差し込みセット（`none` / `b1` / `b2` / `b3`）。既定は `none`（差し込みなし） |
 | `--dir <パス>` | 導入先（既定はカレントディレクトリ） |
 | `--agent-guard` / `--no-agent-guard` | 役割別以外の子の起動を止めるフックを入れるか。既定は、差し込みを使うときだけ入れる |
+| `--agent-docs <一覧>` | `CLAUDE.md` / `AGENTS.md` を、OpenSpec で開発するための雛形で**丸ごと置き換える**（`claude` / `agents` をカンマ区切り）。既定は設定ファイルの値、なければ導入する対象に合わせる（claude → `CLAUDE.md`、codex → `AGENTS.md`） |
+| `--no-agent-docs` | `CLAUDE.md` / `AGENTS.md` に触らない |
 | `--dry-run` | 検査まで行い、導入先には何も書かない |
 
 導入後は、新しくセッションを開き直してください。
@@ -43,6 +45,7 @@ clone 直後にセッションを開くと、セッション開始のフック�
 ```
 <アプリ>/
 ├─ .gitignore                          [git]  除外行が追記される
+├─ CLAUDE.md / AGENTS.md               [git]  OpenSpec で開発するための雛形（既存の内容は退避せずに置き換える。--no-agent-docs で触らない）
 ├─ .openspec-bootstrap/settings.json   [git]  共有設定（版・対象・差し込みセット・モデルの上書き）
 ├─ .openspec-bootstrap/install.mjs     [git]  インストーラ（フックから呼ばれ、導入し直す）
 ├─ .openspec-bootstrap/require-openspec-agent.mjs [git] 役割別以外の子の起動を止めるフック
@@ -59,6 +62,32 @@ clone 直後にセッションを開くと、セッション開始のフック�
 
 スキルの中の `openspec <コマンド>` は、固定版を `npx` で呼ぶ入口 `node .openspec-bootstrap/openspec.mjs <コマンド>` に書き換えます。
 そのため、導入先に OpenSpec を別途入れる必要はありません。OpenSpec の版が変わって文面がずれた場合は、黙って漏らさず導入を止めます。
+
+## CLAUDE.md / AGENTS.md の雛形（実験で決めた文面）
+
+導入時に、`CLAUDE.md`（Claude Code が読む）と `AGENTS.md`（Codex が読む）を、同じ本文の雛形 `templates/agent-docs.md` で置き換えます。
+雛形には、OpenSpec を使う場面・使わない場面（誤字など）、propose → apply → verify → archive の流れ、
+「実装を頼まれたら提案で止まらずに最後まで進める」ことを英語で書いています。プロジェクト固有の指示は、末尾の欄に書き足してください。
+セッション開始のフックによる再導入では書き換えません（利用者の追記を消さないため）。
+
+### 文面の比較（実験の結果）
+
+OpenSpec を導入した小さな Node の CLI に、OpenSpec と書かない依頼を 3 種（T1 機能追加・T2 不具合修正・T3 README の誤字）出し、
+文面ごとに `claude -p`（Sonnet 5.5、思考量 medium）と `codex exec`（gpt-6-luna、medium）で流しました。
+「到達」は OpenSpec の流れがどこまで進んだか（なし / 提案のみ / 適用 / アーカイブ）、「受入」は後から差し込んだ受け入れテストの通過数です。
+
+| 文面 | Claude T1 / T2 | Codex T1 / T2 | T3（誤字） | Claude 費用（T1） |
+|---|---|---|---|---|
+| V0 なし | なし・受入 2/2 / なし・2/2 | なし・1/2 / なし・2/2 | 両者とも使わない | $0.07 |
+| V1 最小（2 行） | 提案のみ・0/2 / 1/2 | 提案のみ・0/2 / 1/2 | 使わない | $0.20 |
+| V2 標準（場面・流れ） | 提案のみ・0/2 / 提案のみ・0/2 | アーカイブ・2/2 / 2/2 | 使わない | $0.19 |
+| **V3 採用**（V2 ＋ 提案で止まらない） | アーカイブ・2/2 / 1/1 | アーカイブ・1/1 / 1/1 | 使わない | $0.39 |
+
+- 雛形がないと、Claude も Codex も OpenSpec を使わずに直接コードを書きます。
+- Claude は、「確認待ちせず進める」と 1 文書いただけ（V2）では、提案を作った時点で「apply して」と止まりました。止まらないことを明記した V3 で、最後まで進みました。
+- 軽微な修正（T3）では、どの文面でも OpenSpec を使いませんでした（使い過ぎは見られません）。
+- OpenSpec を通すと、費用・時間は増えます（Claude で約 5 倍、Codex で入力トークン約 15 倍）。仕様と変更の記録が残る代わりの費用です。
+- 回数は各 1〜2 回で、ばらつきは分かっていません。
 
 ## 子への委任（差し込みセット）
 

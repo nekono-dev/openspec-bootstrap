@@ -17,7 +17,9 @@ Skip it for trivial edits that do not change behavior: typos, comments, formatti
 3. **Verify**: run the `openspec-verify-change` skill and the project's tests.
 4. **Archive**: run the `openspec-archive-change` skill to merge the spec deltas into `openspec/specs/`.
 
-If the user asked for the change to be implemented, go through all four steps without stopping for confirmation between them.
+When the user asks for a change to be made (not just proposed), the proposal is not the end of the task:
+continue straight into apply, verify and archive in the same turn. Do not stop after the proposal to ask whether to apply it.
+Stop only if the user explicitly asked for a proposal or review only.
 Do not edit application code for a behavior change before its proposal exists.
 
 Run OpenSpec commands as `node .openspec-bootstrap/openspec.mjs <command>` (the skills already do this).
