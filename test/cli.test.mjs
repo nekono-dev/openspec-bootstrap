@@ -38,7 +38,7 @@ async function newRepo() {
 
 const REF = 'a'.repeat(40);
 const deps = (runner = fakeRunner, extra = {}) => ({
-  runner, listModels: async () => ALL_CODEX_MODELS, log: () => {}, selfRef: REF, cliExpected: CLI_EXPECTED, ...extra,
+  runner, listModels: async () => ALL_CODEX_MODELS, log: () => {}, selfRef: REF, cliExpected: CLI_EXPECTED, env: {}, ...extra,
 });
 const exists = (dir, rel) => access(path.join(dir, rel)).then(() => true, () => false);
 const status = (dir) => execFileSync('git', ['status', '--short', '-uall'], { cwd: dir, encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
@@ -60,6 +60,8 @@ test('導入: 配置・除外・設定が揃い、git status にコミット対�
     '?? .openspec-bootstrap/install.mjs',
     '?? .openspec-bootstrap/require-openspec-agent.mjs',
     '?? .openspec-bootstrap/settings.json',
+    '?? AGENTS.md',
+    '?? CLAUDE.md',
     '?? openspec/config.yaml',
     '?? openspec/specs/.gitkeep',
   ]);
@@ -69,6 +71,7 @@ test('導入: 配置・除外・設定が揃い、git status にコミット対�
     openspec: { version: '2.4.1' },
     agents: ['claude', 'codex'],
     patchSet: 'b1',
+    agentDocs: ['claude', 'agents'],
     bootstrap: { source: 'github:nekono-dev/openspec-bootstrap', ref: REF },
     hooks: { agentGuard: true },
   });
@@ -261,4 +264,65 @@ test('--no-agent-guard にしても、以前に入れたものは取り除かな
   await run(['--dir', dir, '--no-agent-guard'], deps());
   assert.ok(await exists(dir, '.openspec-bootstrap/require-openspec-agent.mjs'));
   assert.ok(JSON.parse(await readFile(path.join(dir, '.claude/settings.json'), 'utf8')).hooks.PreToolUse);
+});
+
+// CLAUDE.md / AGENTS.md の雛形
+const TEMPLATE = new URL('../templates/agent-docs.md', import.meta.url);
+
+test('agentDocs: 既定で CLAUDE.md と AGENTS.md を雛形で丸ごと置き換える', async () => {
+  const dir = await newRepo();
+  await put(dir, 'CLAUDE.md', '# 既存の指示\n');
+  await put(dir, 'AGENTS.md', '# 既存の指示\n');
+  await run(['--dir', dir], deps());
+  const template = await readFile(TEMPLATE, 'utf8');
+  assert.match(template, /openspec-propose/);
+  assert.equal(await readFile(path.join(dir, 'CLAUDE.md'), 'utf8'), template);
+  assert.equal(await readFile(path.join(dir, 'AGENTS.md'), 'utf8'), template);
+});
+
+test('agentDocs: 既定は導入する対象に合わせる（claude だけなら CLAUDE.md だけ）', async () => {
+  const dir = await newRepo();
+  await run(['--dir', dir, '--agents', 'claude'], deps());
+  assert.ok(await exists(dir, 'CLAUDE.md'));
+  assert.ok(!(await exists(dir, 'AGENTS.md')));
+  const dir2 = await newRepo();
+  await run(['--dir', dir2, '--agents', 'codex'], deps());
+  assert.ok(!(await exists(dir2, 'CLAUDE.md')));
+  assert.ok(await exists(dir2, 'AGENTS.md'));
+});
+
+test('--agent-docs claude: CLAUDE.md だけを置き換える', async () => {
+  const dir = await newRepo();
+  await put(dir, 'AGENTS.md', 'keep\n');
+  await run(['--dir', dir, '--agent-docs', 'claude'], deps());
+  assert.ok(await exists(dir, 'CLAUDE.md'));
+  assert.equal(await readFile(path.join(dir, 'AGENTS.md'), 'utf8'), 'keep\n');
+});
+
+test('--no-agent-docs: 触らない。選択は設定に残り、再導入でも引き継がれる', async () => {
+  const dir = await newRepo();
+  await put(dir, 'CLAUDE.md', 'keep\n');
+  await run(['--dir', dir, '--no-agent-docs'], deps());
+  assert.equal(await readFile(path.join(dir, 'CLAUDE.md'), 'utf8'), 'keep\n');
+  assert.ok(!(await exists(dir, 'AGENTS.md')));
+  assert.deepEqual(JSON.parse(await readFile(path.join(dir, '.openspec-bootstrap/settings.json'), 'utf8')).agentDocs, []);
+  await run(['--dir', dir], deps());
+  assert.equal(await readFile(path.join(dir, 'CLAUDE.md'), 'utf8'), 'keep\n');
+  await run(['--dir', dir, '--agent-docs', 'claude,agents'], deps());
+  assert.notEqual(await readFile(path.join(dir, 'CLAUDE.md'), 'utf8'), 'keep\n');
+});
+
+test('agentDocs: セッション開始のインストーラ経由（OPENSPEC_BOOTSTRAP_INSTALLER=1）では書かない', async () => {
+  const dir = await newRepo();
+  await put(dir, 'CLAUDE.md', 'keep\n');
+  await run(['--dir', dir], deps(fakeRunner, { env: { OPENSPEC_BOOTSTRAP_INSTALLER: '1' } }));
+  assert.equal(await readFile(path.join(dir, 'CLAUDE.md'), 'utf8'), 'keep\n');
+  assert.ok(!(await exists(dir, 'AGENTS.md')));
+});
+
+test('agentDocs: --dry-run では書かない。不正な値は ConfigError', async () => {
+  const dir = await newRepo();
+  await run(['--dir', dir, '--dry-run'], deps());
+  assert.ok(!(await exists(dir, 'CLAUDE.md')));
+  await assert.rejects(run(['--dir', dir, '--agent-docs', 'gemini'], deps()), /agentDocs/);
 });
