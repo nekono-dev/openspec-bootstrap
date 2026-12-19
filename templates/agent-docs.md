@@ -1,26 +1,25 @@
 # Development workflow: OpenSpec
 
-This repository is developed with OpenSpec (spec-driven development).
-Specs live in `openspec/specs/`; proposed changes live in `openspec/changes/<change-id>/`.
+This repository uses OpenSpec (spec-driven development).
+Current specs live in `openspec/specs/`; proposed changes live in `openspec/changes/<change-id>/`.
 
-## When to use OpenSpec
+## First decide: does the request touch the spec?
 
-Use the OpenSpec workflow for any change that adds or changes behavior: new features, behavior changes, API or data format changes, and non-trivial bug fixes.
+Before editing anything, decide whether the request changes what the system is specified to do:
+observable behavior, commands or APIs, data formats, or requirements.
 
-Skip it for trivial edits that do not change behavior: typos, comments, formatting, documentation wording, dependency bumps without code changes.
+- **Yes**: use OpenSpec. Start with the `openspec-propose` skill (use `openspec-explore` first if the request is unclear).
+  Do not edit application code for it before a proposal exists. Check `openspec/specs/` for related requirements.
+- **No**: make the change directly, without OpenSpec. Examples: typos, comments, formatting, documentation wording,
+  refactoring with no behavior change, a fix that restores behavior the specs already describe.
 
-## Workflow
+If it is unclear, say which way you chose and why.
 
-1. **Propose**: run the `openspec-propose` skill. It creates the proposal, the spec deltas and `tasks.md` under `openspec/changes/<change-id>/`.
-   If the request is unclear, use `openspec-explore` first.
-2. **Apply**: run the `openspec-apply-change` skill to implement the tasks, checking them off in `tasks.md`.
-3. **Verify**: run the `openspec-verify-change` skill and the project's tests.
-4. **Archive**: run the `openspec-archive-change` skill to merge the spec deltas into `openspec/specs/`.
+## Follow the OpenSpec skills as written
 
-When the user asks for a change to be made (not just proposed), the proposal is not the end of the task:
-continue straight into apply, verify and archive in the same turn. Do not stop after the proposal to ask whether to apply it.
-Stop only if the user explicitly asked for a proposal or review only.
-Do not edit application code for a behavior change before its proposal exists.
+The skills decide when to stop and wait for the user. Follow them; do not skip their steps or their stops.
+The usual flow is `openspec-propose` → (user reviews the proposal and asks to apply) → `openspec-apply-change` →
+`openspec-verify-change` → `openspec-archive-change`.
 
 Run OpenSpec commands as `node .openspec-bootstrap/openspec.mjs <command>` (the skills already do this).
 
