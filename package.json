@@ -1,7 +1,7 @@
 {
   "name": "openspec-bootstrap",
   "version": "0.1.0",
-  "description": "OpenSpec を、導入物の git 除外と役割別のサブエージェントモデル指定つきで導入する",
+  "description": "Installs OpenSpec with git-ignored artifacts and per-role subagent models",
   "type": "module",
   "license": "Unlicense",
   "bin": {
