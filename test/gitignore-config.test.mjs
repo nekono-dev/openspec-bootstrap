@@ -45,7 +45,7 @@ test('resolveModels: 一部だけ上書きでき、不正値は ConfigError', ()
   assert.deepEqual(m.codex.debug, { model: 'gpt-6.2-sol', effort: 'high' });
   assert.deepEqual(m.claude.implement, DEFAULT_MODELS.claude.implement);
   assert.throws(() => resolveModels({ claude: { review: { effort: 'ultra' } } }), ConfigError); // ultra は Codex のみ
-  assert.throws(() => resolveModels({ claude: { unknown: {} } }), /未知の役割/);
+  assert.throws(() => resolveModels({ claude: { unknown: {} } }), /unknown role/);
   assert.throws(() => resolveModels({ codex: { review: { model: 'a b' } } }), ConfigError);
 });
 
@@ -81,8 +81,8 @@ test('checkCodexModels: 短い名前は正式名に解決し、複数・該当�
   assert.equal(r.models.review.effort, 'medium');
   assert.equal(r.models.implement.model, 'gpt-6-luna');
   assert.equal(checkCodexModels({ r: { model: 'luna', effort: 'low' } }, avail).models.r.model, 'gpt-6-luna');
-  assert.throws(() => checkCodexModels({ review: { model: 'gpt', effort: 'low' } }, avail), /版が決まりません/);
-  assert.throws(() => checkCodexModels({ review: { model: 'nova', effort: 'low' } }, avail), /該当なし/);
+  assert.throws(() => checkCodexModels({ review: { model: 'gpt', effort: 'low' } }, avail), /ambiguous/);
+  assert.throws(() => checkCodexModels({ review: { model: 'nova', effort: 'low' } }, avail), /no match/);
   assert.equal(checkCodexModels(m, null).models, m);
 });
 

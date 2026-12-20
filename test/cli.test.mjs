@@ -100,7 +100,7 @@ test('スキル内の openspec コマンドは、固定版のラッパー経由�
 
 test('openspec コマンドの書き換え件数がずれたら、何も書かずに止まる', async () => {
   const dir = await newRepo();
-  await assert.rejects(run(['--dir', dir], deps(fakeRunner, { cliExpected: { 'openspec-apply-change/SKILL.md': 3 } })), /書き換え対象が 3 件/);
+  await assert.rejects(run(['--dir', dir], deps(fakeRunner, { cliExpected: { 'openspec-apply-change/SKILL.md': 3 } })), /expected 3 openspec command\(s\) to rewrite but found 2/);
   assert.deepEqual(status(dir), []);
 });
 
@@ -133,8 +133,8 @@ test('既に追跡されている導入物があれば警告する（openspec/ �
   execFileSync('git', ['add', '-f', '.codex/config.toml', ], { cwd: dir });
   const lines = [];
   await run(['--dir', dir], deps(fakeRunner, { log: (l) => lines.push(l) }));
-  assert.ok(lines.some((l) => l.includes('既に git で追跡されている') && l.includes('.codex/config.toml')));
-  assert.ok(!lines.some((l) => l.includes('追跡されている') && l.includes('openspec/config.yaml')));
+  assert.ok(lines.some((l) => l.includes('already tracked by git') && l.includes('.codex/config.toml')));
+  assert.ok(!lines.some((l) => l.includes('already tracked by git') && l.includes('openspec/config.yaml')));
 });
 
 test('設定の models 上書きが子の定義に反映される', async () => {
@@ -186,7 +186,7 @@ test('失敗時は導入先に何も書かない（生成物が欠けている�
     await fakeRunner(args);
     await put(args.cwd, '.agents/skills/openspec-apply-change/SKILL.md', '# 空\n');
   };
-  await assert.rejects(run(['--dir', dir], deps(broken)), /書き換え対象が 2 件であるべきところ 0 件/);
+  await assert.rejects(run(['--dir', dir], deps(broken)), /expected 2 openspec command\(s\) to rewrite but found 0/);
   assert.deepEqual(status(dir), []);
 });
 
@@ -194,7 +194,7 @@ test('Codex のモデルが実在しなければ、OpenSpec を実行する前�
   const dir = await newRepo();
   let called = false;
   const d = { ...deps(async () => { called = true; }), listModels: async () => ['other'] };
-  await assert.rejects(run(['--dir', dir], d), /モデル名を決められません/);
+  await assert.rejects(run(['--dir', dir], d), /Cannot resolve Codex model names/);
   assert.equal(called, false);
 });
 
@@ -209,7 +209,7 @@ test('git リポジトリでない・ルートでない場所では UsageError',
   await assert.rejects(run(['--dir', plain], deps()), UsageError);
   const repo = await newRepo();
   await mkdir(path.join(repo, 'sub'));
-  await assert.rejects(run(['--dir', path.join(repo, 'sub')], deps()), /ルート/);
+  await assert.rejects(run(['--dir', path.join(repo, 'sub')], deps()), /git repository root/);
 });
 
 test('parseArgs: 未知のオプションと値の欠落', () => {
@@ -239,7 +239,7 @@ test('フック: 既存のフックを残し、SessionStart の先頭へ 1 件�
 test('フック: 既存の設定が壊れていれば、何も書かずに止まる', async () => {
   const dir = await newRepo();
   await put(dir, '.claude/settings.json', '{ 壊れた');
-  await assert.rejects(run(['--dir', dir], deps()), /JSON として読めません/);
+  await assert.rejects(run(['--dir', dir], deps()), /is not valid JSON/);
   assert.ok(!(await exists(dir, '.openspec-bootstrap/delegate.mjs')));
   assert.equal(await readFile(path.join(dir, '.claude/settings.json'), 'utf8'), '{ 壊れた');
 });

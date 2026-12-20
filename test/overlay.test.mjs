@@ -38,11 +38,11 @@ test('差し込み: 設定で上書きしたモデルが委任コマンドに入
 
 test('目印が見つからない・対象ファイルが無い・2 回見つかる場合は PatchError', () => {
   const patch = [{ skill: 's', find: 'AAA', where: 'after', text: 'x' }];
-  assert.throws(() => applyPatches(files({ [file('s')]: '何もない' }), patch, BOTH), /0 回見つかりました/);
-  assert.throws(() => applyPatches(files({ [file('s')]: 'AAA AAA' }), patch, BOTH), /2 回見つかりました/);
+  assert.throws(() => applyPatches(files({ [file('s')]: '何もない' }), patch, BOTH), /found it 0 time/);
+  assert.throws(() => applyPatches(files({ [file('s')]: 'AAA AAA' }), patch, BOTH), /found it 2 time/);
   assert.throws(() => applyPatches(files({}), patch, BOTH), PatchError);
   assert.doesNotThrow(() => applyPatches(files({ [file('s')]: 'AAA AAA' }), [{ ...patch[0], expect: 2 }], BOTH));
-  assert.throws(() => applyPatches(files({ [file('s')]: 'AAA' }), [{ ...patch[0], where: 'x' }], BOTH), /未知の where/);
+  assert.throws(() => applyPatches(files({ [file('s')]: 'AAA' }), [{ ...patch[0], where: 'x' }], BOTH), /Unknown where/);
 });
 
 test('rewriteCli: コードの openspec だけがラッパーに変わり、引用・パス・大文字は変わらない', () => {
@@ -68,9 +68,9 @@ test('rewriteCli: コードの openspec だけがラッパーに変わり、引�
 
 test('rewriteCli: 件数のずれ・期待のファイルが無い場合は PatchError（版が変わったときに黙って漏れない）', () => {
   const f = () => files({ [file('openspec-x')]: 'Run `openspec status`.' });
-  assert.throws(() => rewriteCli(f(), { 'openspec-x/SKILL.md': 2 }), /2 件であるべきところ 1 件/);
-  assert.throws(() => rewriteCli(f(), {}), /0 件であるべきところ 1 件/);
-  assert.throws(() => rewriteCli(f(), { 'openspec-x/SKILL.md': 1, 'openspec-y/SKILL.md': 1 }), /openspec-y\/SKILL\.md が OpenSpec の生成物にありません/);
+  assert.throws(() => rewriteCli(f(), { 'openspec-x/SKILL.md': 2 }), /expected 2 openspec command\(s\) to rewrite but found 1/);
+  assert.throws(() => rewriteCli(f(), {}), /expected 0 openspec command\(s\) to rewrite but found 1/);
+  assert.throws(() => rewriteCli(f(), { 'openspec-x/SKILL.md': 1, 'openspec-y/SKILL.md': 1 }), /openspec-y\/SKILL\.md is missing from the OpenSpec output/);
   assert.doesNotThrow(() => rewriteCli(f(), { 'openspec-x/SKILL.md': 1 }));
 });
 

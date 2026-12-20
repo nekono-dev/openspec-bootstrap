@@ -16,7 +16,7 @@ try {
   // 下で扱う
 }
 if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version ?? '')) {
-  console.error('openspec-bootstrap: .openspec-bootstrap/settings.json の openspec.version を読めません。openspec-bootstrap を導入し直してください。');
+  console.error('openspec-bootstrap: cannot read openspec.version from .openspec-bootstrap/settings.json. Re-run the openspec-bootstrap installer.');
   process.exit(2);
 }
 const r = spawnSync('npx', ['--yes', `@fission-ai/openspec@${version}`, ...process.argv.slice(2)], {
@@ -24,7 +24,7 @@ const r = spawnSync('npx', ['--yes', `@fission-ai/openspec@${version}`, ...proce
   env: { ...process.env, OPENSPEC_TELEMETRY: process.env.OPENSPEC_TELEMETRY ?? '0' },
 });
 if (r.error) {
-  console.error(`openspec-bootstrap: npx を実行できません: ${r.error.message}`);
+  console.error(`openspec-bootstrap: cannot run npx: ${r.error.message}`);
   process.exit(127);
 }
 process.exit(r.status ?? 1);
